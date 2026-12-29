@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>GoRide</title></head>
+<body style="font-family:Arial;margin:0;background:#eaf2ff">
+<div style="background:#0b3d91;color:white;padding:20px;text-align:center"><h1 style="margin:0">Go<span style="color:#ffd400">Ride</span></h1><small>RIDE ANYWHERE IN ZIMBABWE</small></div>
+<div style="background:white;margin:15px;padding:20px;border-radius:15px">
+<label>Pickup</label><input id="p" placeholder="e.g. Mufakose" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
+<label>Where to?</label><input id="d" placeholder="e.g. Glen View" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
+<label>Your phone</label><input id="t" placeholder="07..." style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
+<div id="fare" style="text-align:center;font-size:20px;font-weight:bold;margin:10px"></div>
+<button onclick="calc()" style="width:100%;padding:13px;background:#0b3d91;color:white;border:0;border-radius:10px;font-size:16px;margin-bottom:8px">Check Price</button>
+<button onclick="book()" style="width:100%;padding:15px;background:#ffd400;border:0;border-radius:10px;font-size:18px;font-weight:bold">Book Ride</button>
+<p style="text-align:center;color:#555">Cash • EcoCash • Card<br><small>A Shanova Group Company</small></p>
+</div>
+<button onclick="viewBookings()" style="background:#111;color:white;width:92%;margin:0 4%;padding:13px;border:0;border-radius:10px">Driver: View Bookings</button>
+<div id="list"></div>
+<script>
+const U="https://ahptuqtfgsswchrgmppo.supabase.co";
+const K="sb_publishable_kkN5LgW7bXFemgEI9VRqVA_2s82im8h";
+let KM=0,PRICE=0;
+async function geo(q){
+let w=q.replace(/[0-9]/g,"").trim().split(/\s+/);
+let tries=[q,w.join(" ")];
+for(let i=1;i<w.length;i++)tries.push(w.slice(i).join(" "));
+for(let s of tries){
+let r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=zw&q="+encodeURIComponent(s+", Zimbabwe"));
+let a=await r.json(); if(a.length)return a[0];
+}
+throw q;
+}
+async function calc(){
+let f=document.getElementById("fare"); f.innerText="Calculating...";
+try{
+let a=await geo(p.value), b=await geo(d.value);
+let r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`);
+let j=await r.json(); KM=j.routes[0].distance/1000;
+PRICE=1+(KM*0.5);
+f.innerText=KM.toFixed(1)+" km • $"+PRICE.toFixed(2);
+return true;
+}catch(e){f.innerText="Place not found: "+e; return false;}
+}
+async function book(){
+if(!PRICE && !await calc()) return;
+let b={name:"Customer",phone:t.value,pickup:p.value,dropoff:d.value+" ("+KM.toFixed(1)+"km $"+PRICE.toFixed(2)+")"};
+let r=await fetch(U+"/rest/v1/goride_bookings",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(b)});
+alert(r.ok?"Booking sent ✅ $"+PRICE.toFixed(2):"Booking failed");
+}
+async function viewBookings(){
+if(prompt("Driver PIN")!=="1234"){alert("Wrong PIN");return;}
+let r=await fetch(U+"/rest/v1/goride_bookings?select=*&status=neq.completed&order=id.desc",{headers:{"apikey":K,"Authorization":"Bearer "+K}});
+let data=await r.json();
+list.innerHTML=data.map(b=>`<div style="background:#fff;padding:10px;margin:8px;border-radius:10px"><b>${b.pickup} → ${b.dropoff}</b><br>📞 ${b.phone}<br>Status: ${b.status}<br><a href="tel:${b.phone}"><button style="background:green;color:white;width:48%;padding:10px">📞 Call</button></a> <button onclick="acceptRide(${b.id})" style="background:orange;width:48%;padding:10px">✅ Accept</button><a href="https://wa.me/${b.phone.replace(/^0/,'263')}"><button style="background:#25D366;width:98%;margin-top:5px;padding:10px">💬 WhatsApp</button></a><button onclick="completeRide(${b.id})" style="background:blue;color:white;width:98%;margin-top:5px;padding:10px">🏁 Complete</button></div>`).join("");
+}
+async function acceptRide(id){await fetch(U+"/rest/v1/goride_bookings?id=eq."+id,{method:"PATCH",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({status:"accepted"})});alert("Ride accepted ✅");viewBookings();}
+async function completeRide(id){await fetch(U+"/rest/v1/goride_bookings?id=eq."+id,{method:"PATCH",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({status:"completed"})});alert("Ride completed 🏁");viewBookings();}
+</script></body></html>
