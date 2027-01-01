@@ -68,14 +68,14 @@ list.innerHTML=data.map(b=>`<div style="background:#fff;padding:10px;margin:8px;
 }
 async function acceptRide(id){await fetch(U+"/rest/v1/goride_bookings?id=eq."+id,{method:"PATCH",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({status:"accepted"})});alert("Ride accepted ✅");viewBookings();}
 async function completeRide(id){await fetch(U+"/rest/v1/goride_bookings?id=eq."+id,{method:"PATCH",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({status:"completed"})});alert("Ride completed 🏁");viewBookings();}async function registerDriver(){
-let name=prompt("Driver name");if(!name)return;
+async function registerDriver(){ let name=prompt("Driver name");if(!name)return;
 let phone=prompt("Phone number");let pin=prompt("Create 4-digit PIN");
-let r=await fetch(S+"/rest/v1/drivers",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({name,phone,pin,status:"pending"})});
+let r=await fetch(U+"/rest/v1/drivers",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({name,phone,pin,status:"pending"})});
 alert(r.ok?"Registered! Wait for Admin approval":"Failed, phone already used");
 }
 async function driverLogin(){
 let phone=prompt("Phone number");let pin=prompt("PIN");
-let r=await fetch(S+"/rest/v1/drivers?phone=eq."+phone+"&pin=eq."+pin,{headers:{"apikey":K,"Authorization":"Bearer "+K}});
+let r=await fetch(U+"/rest/v1/drivers?phone=eq."+phone+"&pin=eq."+pin,{headers:{"apikey":K,"Authorization":"Bearer "+K}});
 let d=await r.json();
 if(!d.length)return alert("Wrong phone or PIN");
 if(d[0].status!="approved")return alert("Wait for Admin approval");
@@ -86,12 +86,12 @@ if(prompt("Admin PIN")!="9999")return alert("Wrong Admin PIN");
 showAdmin();
 }
 async function showAdmin(){
-let r=await fetch(S+"/rest/v1/drivers?order=id.desc",{headers:{"apikey":K,"Authorization":"Bearer "+K}});
+let r=await fetch(U+"/rest/v1/drivers?order=id.desc",{headers:{"apikey":K,"Authorization":"Bearer "+K}});
 let d=await r.json();
 list.innerHTML="<h3>Admin - Drivers</h3>"+d.map(x=>`<div style="background:#fff;padding:10px;margin:8px;border-radius:10px">${x.name} - ${x.phone} - <b>${x.status}</b><br><button onclick="setDriver(${x.id},'approved')">Approve</button> <button onclick="setDriver(${x.id},'rejected')">Reject</button></div>`).join("");
 }
 async function setDriver(id,st){
-await fetch(S+"/rest/v1/drivers?id=eq."+id,{method:"PATCH",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({status:st})});
+await fetch(U+"/rest/v1/drivers?id=eq."+id,{method:"PATCH",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({status:st})});
 showAdmin();
 }
 </script></body></html>
