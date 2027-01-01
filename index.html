@@ -1,17 +1,33 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>GoRide</title></head>
-<body style="font-family:Arial;margin:0;background:#eaf2ff">
-<div style="background:#0b3d91;color:white;padding:20px;text-align:center"><img src="IMG-20261228-WA0183.webp" style="width:190px;border-radius:16px;margin-bottom:10px"><!--<h1 style="margin:0">Go<span style="color:#ffd400">Ride</span></h1><small>RIDE ANYWHERE IN ZIMBABWE</small>--></div>
-<div style="background:white;margin:15px;padding:20px;border-radius:15px">
-<label>Pickup</label><input id="p" placeholder="e.g. Mufakose" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
-<label>Where to?</label><input id="d" placeholder="e.g. Glen View" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
-<label>Your phone</label><input id="t" placeholder="07..." style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
-<div id="fare" style="text-align:center;font-size:20px;font-weight:bold;margin:10px"></div>
-<button onclick="calc()" <button onclick="registerDriver()" style="background:#111;color:white;width:32%;padding:13px;border:0;border-radius:8px">Driver Register</button>
-<button onclick="driverLogin()" style="background:#111;color:white;width:32%;padding:13px;border:0;border-radius:8px">Driver Login</button>
-<button onclick="adminLogin()" style="background:#555;color:white;width:32%;padding:13px;border:0;border-radius:8px">Admin</button>
-<button onclick="book()" style="width:100%;padding:15px;background:#ffd400;border:0;border-radius:10px;font-size:18px;font-weight:bold">Book Ride</button>
-<p style="text-align:center;color:#555">Cash • EcoCash • Card<br><small>A Shanova Group Company</small><
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:Arial;margin:0;background:#eaf2ff}
+.hero{background:#0b3d91;color:white;padding:28px 20px;text-align:center}
+.hero h1{margin:0;font-size:38px}
+.card{background:white;margin:15px;padding:20px;border-radius:18px;box-shadow:0 4px 18px #0002}
+label{font-weight:bold}
+input{width:100%;padding:14px;margin:6px 0 14px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
+#fare{text-align:center;font-size:20px;font-weight:bold;margin:12px}
+#map{height:220px;background:#dbeafe;border-radius:12px;margin:10px 0;display:flex;align-items:center;justify-content:center;color:#555}
+button{width:100%;padding:15px;margin:6px 0;border:0;border-radius:12px;font-size:16px;font-weight:bold;background:#e5e7eb}
+.main{background:#16a34a;color:white;font-size:19px}
+.dark{background:#111;color:white}
+.grey{background:#555;color:white}
+</style></head><body>
+<div class="hero"><h1>🚕 GoRide</h1><p>Fast, safe rides near you</p></div>
+<div class="card">
+<label>📍 Pickup</label><input id="p" placeholder="e.g. Mufakose">
+<label>🏁 Where to?</label><input id="d" placeholder="e.g. Glen View">
+<label>📱 Your phone</label><input id="t" placeholder="07...">
+<div id="fare">Enter pickup and destination</div>
+<div id="map">🗺️ Map will show here</div>
+<button class="main" onclick="book()">Book Ride</button>
+<button onclick="calc()">Calculate Fare</button>
+<button onclick="registerDriver()">Register as Driver</button>
+<button class="dark" onclick="driverLogin()">Driver Login</button>
+<button class="grey" onclick="adminLogin()">Admin Login</button>
+<p style="text-align:center;color:#555">Cash • EcoCash • Card</p>
+</div>
 <div id="list"></div>
 <script>
 const U="https://ahptuqtfgsswchrgmppo.supabase.co";
