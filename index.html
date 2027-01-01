@@ -43,12 +43,10 @@ let a=await r.json(); if(a.length)return a[0];
 }
 throw q;
 }
-async function calc(){
-let f=document.getElementById("fare"); f.innerText="Calculating...";try{
+async function calc(){ alert("tap");let f=document.getElementById("fare"); f.innerText="Calculating...";try{
 let a=await geo(p.value), b=await geo(d.value);
 let r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`);document.getElementById("map").src="https://www.openstreetmap.org/export/embed.html?bbox="+(Math.min(a.lon,b.lon)-0.03)+"%2C"+(Math.min(a.lat,b.lat)-0.03)+"%2C"+(Math.max(a.lon,b.lon)+0.03)+"%2C"+(Math.max(a.lat,b.lat)+0.03)+"&layer=mapnik&marker="+a.lat+"%2C"+a.lon;let r=await fetch("https://router.project-osrm.org/route/v1/driving/"+a.lon+","+a.lat+";"+b.lon+","+b.lat+"?overview=false");
-let j=await r.json(); KM=j.routes[0].distance/1000;
-PRICE=1+(KM*0.5);
+let j=await r.json();let KM=j.routes[0].distance/1000;PRICE=1+(KM*0.5);
 f.innerText=KM.toFixed(1)+" km • $"+PRICE.toFixed(2);
 return true;
 }catch(e){f.innerText="Place not found: "+e; return false;}
