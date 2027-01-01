@@ -66,7 +66,7 @@ list.innerHTML=data.map(b=>`<div style="background:#fff;padding:10px;margin:8px;
 }
 async function acceptRide(id){await fetch(U+"/rest/v1/goride_bookings?id=eq."+id,{method:"PATCH",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({status:"accepted"})});alert("Ride accepted ✅");viewBookings();}
 async function completeRide(id){await fetch(U+"/rest/v1/goride_bookings?id=eq."+id,{method:"PATCH",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({status:"completed"})});alert("Ride completed 🏁");viewBookings();}async function registerDriver(){
-async function registerDriver(){ let name=prompt("Driver name");if(!name)return;
+async function registerDriver(){arlet("inside");let name=prompt("Driver name");if(!name)return;
 let phone=prompt("Phone number");let pin=prompt("Create 4-digit PIN");
 let r=await fetch(U+"/rest/v1/drivers",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({name,phone,pin,status:"pending"})});
 alert(r.ok?"Registered! Wait for Admin approval":"Failed, phone already used");
