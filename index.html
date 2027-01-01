@@ -92,4 +92,6 @@ async function setDriver(id,st){
 await fetch(U+"/rest/v1/drivers?id=eq."+id,{method:"PATCH",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({status:st})});
 showAdmin();
 }
+}
+</script>
 </script></body></html>
